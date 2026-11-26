@@ -88,9 +88,13 @@ export function DemoPuzzle(): JSX.Element {
     }
 
     function handleKeyDown(event: KeyboardEvent) {
-        if (event.target instanceof HTMLInputElement && event.target.closest(".APTextClient")) {
+        const inTextClient = event.target instanceof Element && event.target.closest(".APTextClient");
+        const notArrowKeys = !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key);
+        if (inTextClient || notArrowKeys) {
             return;
         }
+        event.preventDefault();
+
         const emptyRow = puzzle.findIndex(row => row.includes(0));
         const emptyCol = puzzle[emptyRow].indexOf(0);
         switch (event.key) {

@@ -105,6 +105,7 @@ function TextClient({ client }: APTextClientProps): JSX.Element {
             <div
                 ref={messagesContainer}
                 className="APTextClientText"
+                tabIndex={0}
                 onScroll={(event) => {
                     const container = event.currentTarget;
                     shouldAutoScroll.current =
