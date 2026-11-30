@@ -1,14 +1,9 @@
 import React, { useState } from "react";
 import { InputGroup, Button, Form } from "react-bootstrap";
-import { Client } from "archipelago.js";
-import { NPuzzleSlotData } from "../types/NPuzzleSlotData";
+import type { NPuzzleSlotData } from "../types/NPuzzleSlotData";
+import type { ConnectToAPProps } from "../types/ConnectToAPProps";
 
 const SOUND_CONNECT = `${process.env.PUBLIC_URL}/sounds/ButtonPressed.wav`;
-
-type ConnectToAPProps = {
-    client: Client;
-    setSlotData: (slotData: NPuzzleSlotData | null) => void;
-};
 
 export function ConnectToAP({ client, setSlotData }: ConnectToAPProps): JSX.Element {
     const [host, setHost] = useState("");

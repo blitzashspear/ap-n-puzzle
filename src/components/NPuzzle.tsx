@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button } from "react-bootstrap";
-import { Client } from "archipelago.js";
-import { NPuzzleSlotData } from "../types/NPuzzleSlotData";
+import type { NPuzzleBoardProps, NPuzzleProps } from "../types/NPuzzleProps";
 import APIcon from "../images/APIcon.png";
 
 const SOUND_MOVE_SQUARE = `${process.env.PUBLIC_URL}/sounds/MoveSquare.wav`;
@@ -23,33 +22,25 @@ const COOLDOWN_DEATH_LINK = 30000; // 30s
 const COOLDOWN_DEATH_LINK_MSG = 5000; // 5s
 const COOLDOWN_DATA_STORAGE = 3000; // 3s
 
-type NPuzzleProps = {
-    client: Client;
-    slotData: NPuzzleSlotData | null;
-};
-
-type NPuzzleBoardProps = {
-    client: Client;
-    slotData: NPuzzleSlotData;
-    loadedPuzzle: number[][];
-};
-
 export function NPuzzle({ client, slotData }: NPuzzleProps): JSX.Element {
     const [storedPuzzle, setStoredPuzzle] = useState<number[][] | null>(null);
 
-    useEffect(() => {
-        setStoredPuzzle(null);
+    async function fetchPuzzle() {
         if (!client.authenticated || !slotData) {
             return;
         }
-        client.storage.fetch<number[][]>("puzzle")
+        await client.storage.fetch<number[][]>("puzzle")
             .then(storedPuzzle => {
-                console.log(storedPuzzle);
                 setStoredPuzzle(storedPuzzle ?? slotData.puzzle);
             })
             .catch(() => {
                 setStoredPuzzle(slotData.puzzle);
             });
+    }
+
+    useEffect(() => {
+        setStoredPuzzle(null);
+        fetchPuzzle();
     }, [client, slotData]);
 
     if (!client.authenticated || !slotData || !storedPuzzle) {
@@ -67,6 +58,7 @@ function NPuzzleBoard({ client, slotData, loadedPuzzle }: NPuzzleBoardProps): JS
     const [checkedLocations, setCheckedLocations] = useState<number[]>(client.room.checkedLocations);
     const [deathLinkMessage, setDeathLinkMessage] = useState("");
     const [soundsMuted, setSoundsMuted] = useState(false);
+    const soundsRef = useRef(false);
     const lastDeathLink = useRef(0);
     const [puzzleComplete, setPuzzleComplete] = useState(false);
     const [playerStarted, setPlayerStarted] = useState(false);
@@ -77,6 +69,7 @@ function NPuzzleBoard({ client, slotData, loadedPuzzle }: NPuzzleBoardProps): JS
         })
     );
 
+    // Client events.
     useEffect(() => {
         const handleItemsReceived = () => {
             const allItems = client.items.received.map(item => item.name);
@@ -103,8 +96,9 @@ function NPuzzleBoard({ client, slotData, loadedPuzzle }: NPuzzleBoardProps): JS
             client.items.off("itemsReceived", handleItemsReceived);
             client.room.off("locationsChecked", handleLocationsChecked);
         };
-    }, [client]);
+    }, []);
 
+    // DeathLink
     useEffect(() => {
         if (!slotData.deathLink) return;
         let deathLinkMessageTimeout: ReturnType<typeof setTimeout>;
@@ -127,47 +121,14 @@ function NPuzzleBoard({ client, slotData, loadedPuzzle }: NPuzzleBoardProps): JS
                 clearTimeout(deathLinkMessageTimeout);
             }
         };
-    }, [client, soundsMuted]);
+    }, []);
 
+    // Checking puzzle locations
     useEffect(() => {
-        checkPuzzle(puzzle);
-    }, [puzzle, revealed]);
-
-    useEffect(() => {
-        const timeout = setTimeout(() => {
-            client.storage
-                .prepare("puzzle", puzzle)
-                .replace(puzzle)
-                .commit();
-        }, COOLDOWN_DATA_STORAGE);
-
-        return () => clearTimeout(timeout);
-    }, [client, puzzle]);
-
-    useEffect(() => {
-        window.addEventListener("keydown", handleKeyDown);
-
-        return () => {
-            window.removeEventListener("keydown", handleKeyDown);
-        };
-    }, [puzzle, puzzleComplete, soundsMuted]);
-
-    //helper function to reduce volume because by jove bfxr sounds are LOUD
-    function playSound(src: string) {
-        if (soundsMuted) {
-            return;
-        }
-        const audio = new Audio(src);
-        audio.volume = 0.5;
-        void audio.play();
-    }
-
-    // ah yes the one function where i used actual for loops.
-    function checkPuzzle(board: number[][] = puzzle) {
         let totalSolved = 0;
         for (let i = 0; i < dimSize; i++) {
             for (let j = 0; j < dimSize; j++) {
-                const val = board[i][j];
+                const val = puzzle[i][j];
                 if (revealed.includes(val.toString()) && val === goalPuzzle[i][j]) {
                     if (!checkedLocations.includes(val)) {
                         client.check(val);
@@ -184,7 +145,63 @@ function NPuzzleBoard({ client, slotData, loadedPuzzle }: NPuzzleBoardProps): JS
             setPuzzleComplete(true);
             client.goal();
         }
+    }, [puzzle, revealed, checkedLocations, puzzleComplete]);
+
+    // Saving puzzle to datastorage
+    async function commitPuzzle() {
+        await client.storage
+            .prepare("puzzle", puzzle)
+            .replace(puzzle)
+            .commit();
     }
+
+    useEffect(() => {
+        const timeout = setTimeout(commitPuzzle, COOLDOWN_DATA_STORAGE);
+        return () => clearTimeout(timeout);
+    }, [puzzle]);
+
+    // Arrow key controls
+    useEffect(() => {
+        // Moving a cell with arrow keys means the cell is going into the blank space.
+        const handleKeyDown = (event: KeyboardEvent) => {
+            const inTextClient = event.target instanceof Element && event.target.closest(".APTextClient");
+            const notArrowKeys = !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key);
+            if (inTextClient || notArrowKeys) {
+                return;
+            }
+            event.preventDefault();
+
+            const emptyRow = puzzle.findIndex(row => row.includes(0));
+            const emptyCol = puzzle[emptyRow].indexOf(0);
+            switch (event.key) {
+                case "ArrowLeft":
+                    if (emptyCol < dimSize - 1) {
+                        movePuzzle(emptyRow, emptyCol + 1);
+                    }
+                    break;
+                case "ArrowRight":
+                    if (emptyCol > 0) {
+                        movePuzzle(emptyRow, emptyCol - 1);
+                    }
+                    break;
+                case "ArrowUp":
+                    if (emptyRow < dimSize - 1) {
+                        movePuzzle(emptyRow + 1, emptyCol);
+                    }
+                    break;
+                case "ArrowDown":
+                    if (emptyRow > 0) {
+                        movePuzzle(emptyRow - 1, emptyCol);
+                    }
+                    break;
+            }
+        };
+        window.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [puzzle, puzzleComplete]);
 
     function movePuzzle(row: number, col: number) {
         if (puzzle[row][col] === 0 || puzzleComplete) {
@@ -234,39 +251,15 @@ function NPuzzleBoard({ client, slotData, loadedPuzzle }: NPuzzleBoardProps): JS
         }
     }
 
-    // Moving a cell with arrow keys means the cell is going into the blank space.
-    function handleKeyDown(event: KeyboardEvent) {
-        const inTextClient = event.target instanceof Element && event.target.closest(".APTextClient");
-        const notArrowKeys = !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key);
-        if (inTextClient || notArrowKeys) {
+    //helper functions
+    function playSound(src: string) {
+        //by jove bfxr sounds are LOUD
+        if (soundsRef.current) {
             return;
         }
-        event.preventDefault();
-
-        const emptyRow = puzzle.findIndex(row => row.includes(0));
-        const emptyCol = puzzle[emptyRow].indexOf(0);
-        switch (event.key) {
-            case "ArrowLeft":
-                if (emptyCol < dimSize - 1) {
-                    movePuzzle(emptyRow, emptyCol + 1);
-                }
-                break;
-            case "ArrowRight":
-                if (emptyCol > 0) {
-                    movePuzzle(emptyRow, emptyCol - 1);
-                }
-                break;
-            case "ArrowUp":
-                if (emptyRow < dimSize - 1) {
-                    movePuzzle(emptyRow + 1, emptyCol);
-                }
-                break;
-            case "ArrowDown":
-                if (emptyRow > 0) {
-                    movePuzzle(emptyRow - 1, emptyCol);
-                }
-                break;
-        }
+        const audio = new Audio(src);
+        audio.volume = 0.5;
+        void audio.play();
     }
 
     function cellContent(value: number): React.ReactNode {
@@ -339,7 +332,8 @@ function NPuzzleBoard({ client, slotData, loadedPuzzle }: NPuzzleBoardProps): JS
                 <Button
                     className="ButtonAP"
                     onClick={() => {
-                        setSoundsMuted(muted => !muted);
+                        soundsRef.current = !soundsRef.current;
+                        setSoundsMuted(soundsRef.current);
                     }}>
                     {soundsMuted ? "UNMUTE" : "MUTE"}
                 </Button>

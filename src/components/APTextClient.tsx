@@ -1,10 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { InputGroup, Button, Form } from "react-bootstrap";
-import { Client, MessageNode } from "archipelago.js";
-
-type APTextClientProps = {
-    client: Client;
-};
+import { MessageNode } from "archipelago.js";
+import type { APTextClientProps } from "../types/APTextClientProps";
 
 type ChatMessage = {
     nodes: MessageNode[];
