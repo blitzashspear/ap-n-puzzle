@@ -116,6 +116,14 @@ h1 {
     color: rgb(211, 113, 102);
 }
 
+.APYou {
+    color: darkorchid;
+}
+
+.APEntrance {
+    color: lightskyblue;
+}
+
 .NPuzzleContainer {
     display: flex;
     flex-direction: column;

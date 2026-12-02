@@ -76,7 +76,7 @@ export function ConnectToAP({ client, setSlotData }: ConnectToAPProps): JSX.Elem
             {client.authenticated &&
                 <Button
                     className="ButtonAP"
-                    onClick={() => setShowAPInfo((visible) => !visible)}
+                    onClick={() => setShowAPInfo(!showAPInfo)}
                 >
                     {showAPInfo ? "HIDE AP INFO" : "SHOW AP INFO"}
                 </Button>
@@ -88,6 +88,7 @@ export function ConnectToAP({ client, setSlotData }: ConnectToAPProps): JSX.Elem
                     ? () => client.socket.disconnect()
                     : () => connectToSlot(host, port, player, password)}
                 disabled={isConnecting}
+                style={{ display: showAPInfo ? "" : "none" }}
             >
                 {client.authenticated ? "DISCONNECT" : "CONNECT TO ARCHIPELAGO"}
             </Button>

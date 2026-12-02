@@ -77,22 +77,26 @@ function TextClient({ client }: APTextClientProps): JSX.Element {
         }
     }
 
-    // Literally only used to get the text color. App.css, line 93.
-    function getItemClassName(node: MessageNode): string {
-        if (node.type !== "item") {
-            return "";
+    function getNodeColor(node: MessageNode): string {
+        if (node.type === "player" && node.player.name === client.name) {
+            return "APYou";
         }
-        if (node.item.progression && node.item.useful) {
-            return "APItemUsefulProgression";
+        if (node.type === "item") {
+            if (node.item.progression && node.item.useful) {
+                return "APItemUsefulProgression";
+            }
+            if (node.item.progression) {
+                return "APItemProgression";
+            }
+            if (node.item.useful) {
+                return "APItemUseful";
+            }
+            if (node.item.trap) {
+                return "APItemTrap";
+            }
         }
-        if (node.item.progression) {
-            return "APItemProgression";
-        }
-        if (node.item.useful) {
-            return "APItemUseful";
-        }
-        if (node.item.trap) {
-            return "APItemTrap";
+        if (node.type === "entrance") {
+            return "APEntrance";
         }
         return "";
     }
@@ -114,7 +118,7 @@ function TextClient({ client }: APTextClientProps): JSX.Element {
                 {messages.map((message, index) => {
                     return <div key={index} className="APMessage">
                         {message.nodes.map((node, nodeIndex) => {
-                            return <span key={nodeIndex} className={getItemClassName(node)}>
+                            return <span key={nodeIndex} className={getNodeColor(node)}>
                                 {node.text}
                             </span>;
                         })}
@@ -132,9 +136,13 @@ function TextClient({ client }: APTextClientProps): JSX.Element {
                                 sendMessage();
                             }
                         }}
+                        style={{ display: hideMessages ? "none" : "" }}
                     />
                 </InputGroup>
-                <Button className="ButtonAP" onClick={sendMessage}>
+                <Button
+                    className="ButtonAP" onClick={sendMessage}
+                    style={{ display: hideMessages ? "none" : "" }}
+                >
                     SEND
                 </Button>
                 <Button className="ButtonAP" onClick={() => setHideMessages(!hideMessages)}>
