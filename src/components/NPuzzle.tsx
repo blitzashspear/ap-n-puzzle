@@ -20,7 +20,11 @@ const GRID_TEMPLATES: Record<number, string> = {
 };
 const COOLDOWN_DEATH_LINK = 30000; // 30s
 const COOLDOWN_DEATH_LINK_MSG = 5000; // 5s
-const COOLDOWN_DATA_STORAGE = 3000; // 3s
+const COOLDOWN_DATA_STORAGE = 1000; // 1s
+
+function getPuzzleStorageKey(client: NPuzzleProps["client"]): string {
+    return `npuzzle-${client.players.self.team}-${client.name}-puzzle`;
+}
 
 export function NPuzzle({ client, slotData }: NPuzzleProps): JSX.Element {
     const [storedPuzzle, setStoredPuzzle] = useState<number[][] | null>(null);
@@ -29,7 +33,7 @@ export function NPuzzle({ client, slotData }: NPuzzleProps): JSX.Element {
         if (!client.authenticated || !slotData) {
             return;
         }
-        await client.storage.fetch<number[][]>("puzzle")
+        await client.storage.fetch<number[][]>(getPuzzleStorageKey(client))
             .then(storedPuzzle => {
                 setStoredPuzzle(storedPuzzle ?? slotData.puzzle);
             })
@@ -150,7 +154,7 @@ function NPuzzleBoard({ client, slotData, loadedPuzzle }: NPuzzleBoardProps): JS
     // Saving puzzle to datastorage
     async function commitPuzzle() {
         await client.storage
-            .prepare("puzzle", puzzle)
+            .prepare(getPuzzleStorageKey(client), puzzle)
             .replace(puzzle)
             .commit();
     }
