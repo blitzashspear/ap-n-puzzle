@@ -1,7 +1,7 @@
 {
     "name": "ap-n-puzzle",
     "homepage": "https://blitzashspear.github.io/ap-n-puzzle",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "private": true,
     "dependencies": {
         "@testing-library/jest-dom": "^5.16.1",
@@ -16,8 +16,7 @@
         "react-bootstrap": "^2.1.1",
         "react-dom": "^17.0.2",
         "react-scripts": "5.0.0",
-        "typescript": "^4.5.5",
-        "web-vitals": "^2.1.4"
+        "typescript": "^4.5.5"
     },
     "scripts": {
         "start": "react-scripts start",

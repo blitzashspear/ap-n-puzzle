@@ -1,12 +1,12 @@
 from dataclasses import dataclass
-from Options import PerGameCommonOptions, Choice, Toggle, Visibility
+from Options import PerGameCommonOptions, Choice, Range, Toggle, Visibility
 
 class Size(Choice):
     """
     Choose how big you want your puzzle.
     """
     display_name = "size"
-    default = 0
+    default = 1
     option_3x3 = 0
     option_4x4 = 1
     option_5x5 = 2
@@ -24,6 +24,13 @@ class NPuzzleDeathLink(Toggle):
     visibility = Visibility.none
     default = False
 
+class RandomGoalPuzzle(Toggle):
+    """
+    Randomize the goal state.
+    """
+    display_name = "Random Goal Puzzle"
+    default = False
+
 OPTION_TO_SIZE = {
     0: 9,
     1: 16,
@@ -39,3 +46,4 @@ OPTION_TO_SIZE = {
 class NPuzzleOptions(PerGameCommonOptions):
     death_link: NPuzzleDeathLink
     size: Size
+    # random_goal_puzzle: RandomGoalPuzzle
