@@ -5,7 +5,7 @@ class Size(Choice):
     """
     Choose how big you want your puzzle.
     """
-    display_name = "size"
+    display_name = "Size"
     default = 1
     option_3x3 = 0
     option_4x4 = 1
@@ -24,12 +24,15 @@ class NPuzzleDeathLink(Toggle):
     visibility = Visibility.none
     default = False
 
-class RandomGoalPuzzle(Toggle):
+class GoalPuzzle(Choice):
     """
-    Randomize the goal state.
+    Set the goal state. You will need to find the correct spots yourself for a randomized goal.
     """
-    display_name = "Random Goal Puzzle"
-    default = False
+    display_name = "Goal Puzzle"
+    default = 0
+    option_normal = 0
+    option_zero_start = 1
+    option_randomized = 2
 
 OPTION_TO_SIZE = {
     0: 9,
@@ -46,4 +49,4 @@ OPTION_TO_SIZE = {
 class NPuzzleOptions(PerGameCommonOptions):
     death_link: NPuzzleDeathLink
     size: Size
-    # random_goal_puzzle: RandomGoalPuzzle
+    goal_puzzle: GoalPuzzle

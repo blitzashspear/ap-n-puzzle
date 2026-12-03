@@ -22,7 +22,13 @@ export function ConnectToAP({ client, setSlotData }: ConnectToAPProps): JSX.Elem
         setIsConnecting(true);
         try {
             void new Audio(SOUND_CONNECT).play();
-            setSlotData(await client.login<NPuzzleSlotData>(host + ":" + port, player, "n-Puzzle", { password }));
+            const slotData = await client.login<NPuzzleSlotData>(host + ":" + port, player, "n-Puzzle", { password });
+            if (slotData.death_link) {
+                client.deathLink.enableDeathLink();
+            } else {
+                client.deathLink.disableDeathLink();
+            }
+            setSlotData(slotData);
             setConnectMessage("");
         } catch (error) {
             setSlotData(null);

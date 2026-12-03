@@ -35,10 +35,10 @@ export function NPuzzle({ client, slotData }: NPuzzleProps): JSX.Element {
         }
         await client.storage.fetch<number[][]>(getPuzzleStorageKey(client))
             .then(storedPuzzle => {
-                setStoredPuzzle(storedPuzzle ?? slotData.puzzle);
+                setStoredPuzzle(storedPuzzle ?? slotData.init_puzzle);
             })
             .catch(() => {
-                setStoredPuzzle(slotData.puzzle);
+                setStoredPuzzle(slotData.init_puzzle);
             });
     }
 
@@ -58,20 +58,19 @@ function NPuzzleBoard({ client, slotData, loadedPuzzle }: NPuzzleBoardProps): JS
     const dimSize = Math.sqrt(size);
     const gridTemplate = GRID_TEMPLATES[size];
     const [puzzle, setPuzzle] = useState<number[][]>(loadedPuzzle.map(row => [...row]));
+    const goalPuzzle = slotData.goal_puzzle;
+
     const [revealed, setRevealed] = useState<string[]>([]);
     const [checkedLocations, setCheckedLocations] = useState<number[]>(client.room.checkedLocations);
+
     const [deathLinkMessage, setDeathLinkMessage] = useState("");
+    const lastDeathLink = useRef(0);
+
     const [soundsMuted, setSoundsMuted] = useState(false);
     const soundsRef = useRef(false);
-    const lastDeathLink = useRef(0);
+
     const [puzzleComplete, setPuzzleComplete] = useState(false);
     const [playerStarted, setPlayerStarted] = useState(false);
-    const goalPuzzle = Array.from({ length: dimSize }, (_, row) =>
-        Array.from({ length: dimSize }, (_, col) => {
-            const value = row * dimSize + col + 1;
-            return value === size ? 0 : value;
-        })
-    );
 
     // Client events.
     useEffect(() => {
@@ -79,7 +78,7 @@ function NPuzzleBoard({ client, slotData, loadedPuzzle }: NPuzzleBoardProps): JS
             const allItems = client.items.received.map(item => item.name);
             // Adios filler items, and just convert the item name to its number.
             const items = allItems
-                .map(item => /^Unlock (\d+)$/.exec(item)?.[1])
+                .map(item => /^Unlock Tile (\d+)$/.exec(item)?.[1])
                 .filter((item): item is string => item !== undefined);
             setRevealed(items);
         };
@@ -104,7 +103,7 @@ function NPuzzleBoard({ client, slotData, loadedPuzzle }: NPuzzleBoardProps): JS
 
     // DeathLink
     useEffect(() => {
-        if (!slotData.deathLink) return;
+        if (!slotData.death_link) return;
         let deathLinkMessageTimeout: ReturnType<typeof setTimeout>;
         const handleDeathLink = (source: string, _time: number, cause?: string) => {
             resetPuzzle();
@@ -247,7 +246,7 @@ function NPuzzleBoard({ client, slotData, loadedPuzzle }: NPuzzleBoardProps): JS
             playSound(SOUND_MOVE_SQUARE);
             setPuzzle(newPuzzle);
         } else {
-            if (slotData.deathLink && theTime - lastDeathLink.current >= COOLDOWN_DEATH_LINK) {
+            if (slotData.death_link && theTime - lastDeathLink.current >= COOLDOWN_DEATH_LINK) {
                 lastDeathLink.current = theTime;
                 client.deathLink.sendDeathLink(client.name, `${client.name} made an invalid move.`);
             }
@@ -255,9 +254,9 @@ function NPuzzleBoard({ client, slotData, loadedPuzzle }: NPuzzleBoardProps): JS
         }
     }
 
-    //helper functions
+    // helper functions
     function playSound(src: string) {
-        //by jove bfxr sounds are LOUD
+        // by jove bfxr sounds are LOUD
         if (soundsRef.current) {
             return;
         }
@@ -277,7 +276,7 @@ function NPuzzleBoard({ client, slotData, loadedPuzzle }: NPuzzleBoardProps): JS
     }
 
     function resetPuzzle() {
-        setPuzzle(slotData.puzzle.map(row => [...row]));
+        setPuzzle(slotData.init_puzzle.map(row => [...row]));
         playSound(SOUND_RESET_PUZZLE);
     }
 

@@ -11,7 +11,7 @@
 *What options can I enable to spice things up?*
 
 * The size of the board can be changed. 3x3s to 10x10s are supported.
-* That's it.
+* You can change the goal state as well.
 
 *Common Questions*
 

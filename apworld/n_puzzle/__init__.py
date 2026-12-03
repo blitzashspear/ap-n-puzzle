@@ -117,8 +117,10 @@ class NPuzzleWorld(World):
         return self.random.choice(silly_emoticons)
 
     def fill_slot_data(self):
+        init_puzzle, goal_puzzle = generate_puzzle(self)
         return {
             "size": OPTION_TO_SIZE[self.options.size],
-            "puzzle": generate_puzzle(self),
+            "init_puzzle": init_puzzle,
+            "goal_puzzle": goal_puzzle,
             "death_link": self.options.death_link.value
         }

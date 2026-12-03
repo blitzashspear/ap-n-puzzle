@@ -1,5 +1,6 @@
 export type NPuzzleSlotData = {
     size: number;
-    puzzle: number[][];
-    deathLink: boolean;
+    init_puzzle: number[][];
+    goal_puzzle: number[][];
+    death_link: boolean;
 };

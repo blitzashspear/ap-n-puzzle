@@ -2,10 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { InputGroup, Button, Form } from "react-bootstrap";
 import { MessageNode } from "archipelago.js";
 import type { APTextClientProps } from "../types/APTextClientProps";
-
-type ChatMessage = {
-    nodes: MessageNode[];
-};
+import type { ChatMessage } from "../types/ChatMessage";
 
 const MAX_MESSAGES = 1000;
 const MESSAGE_FLUSH_INTERVAL_MS = 100;
