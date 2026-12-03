@@ -18,13 +18,13 @@ def get_total_position_name(x: int):
 LOCATION_IDS = {}
 ITEM_IDS = {}
 ITEM_GROUPS = {
-    "number": set()
+    "tiles": set()
 }
 for i in range(1, max_puzzle_size):
     LOCATION_IDS[get_position_name(i)] = i
     LOCATION_IDS[get_total_position_name(i)] = i+1000
     ITEM_IDS[get_item_name(i)] = i
-    ITEM_GROUPS["number"].add(get_item_name(i))
+    ITEM_GROUPS["tiles"].add(get_item_name(i))
 LOCATION_IDS["Starting Number"] = 999
 
 silly_emoticons = [":)", ":(", ">:(", ":3", ":D", "D:", "8)", ":))", "XD", ":P", ":')"]
@@ -90,7 +90,7 @@ class NPuzzleWorld(World):
         player_size = OPTION_TO_SIZE[self.options.size]
         for i in range(1, player_size):
             self.set_rule(self.get_location(get_position_name(i)), Has(get_item_name(i)))
-            self.set_rule(self.get_location(get_total_position_name(i)), HasGroupUnique("number", i))
+            self.set_rule(self.get_location(get_total_position_name(i)), HasGroupUnique("tiles", i))
         self.set_completion_rule(Has("Solved Puzzle"))
 
     def create_items(self) -> None:
