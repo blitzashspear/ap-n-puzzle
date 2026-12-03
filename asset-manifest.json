@@ -1,14 +1,14 @@
 {
   "files": {
     "main.css": "/ap-n-puzzle/static/css/main.53bde44c.css",
-    "main.js": "/ap-n-puzzle/static/js/main.ac564377.js",
+    "main.js": "/ap-n-puzzle/static/js/main.d9438137.js",
     "static/media/APIcon.png": "/ap-n-puzzle/static/media/APIcon.486aa73034d8a5160b72.png",
     "index.html": "/ap-n-puzzle/index.html",
     "main.53bde44c.css.map": "/ap-n-puzzle/static/css/main.53bde44c.css.map",
-    "main.ac564377.js.map": "/ap-n-puzzle/static/js/main.ac564377.js.map"
+    "main.d9438137.js.map": "/ap-n-puzzle/static/js/main.d9438137.js.map"
   },
   "entrypoints": [
     "static/css/main.53bde44c.css",
-    "static/js/main.ac564377.js"
+    "static/js/main.d9438137.js"
   ]
 }
